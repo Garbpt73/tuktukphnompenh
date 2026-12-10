@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROCKIN' TUK-TUK TRIPS — Self-Guided Phnom Penh City Quests</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Khmer:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            khmer: ['Noto Sans Khmer', 'sans-serif'],
+          },
+          colors: {
+            slateink: '#0F172A',
+            coolbg: '#F8FAFC',
+            tealpulse: '#0D9488',
+            cyanpop: '#06B6D4',
+            coralpop: '#F43F5E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-outer: #E2E8F0;
+      --bg-shell: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --border-ui: #E2E8F0;
+      --accent-teal: #0D9488;
+      --accent-coral: #F43F5E;
+    }
+
+    body.mode-night {
+      --bg-outer: #020617;
+      --bg-shell: #0B1120;
+      --bg-card: #131C31;
+      --bg-subtle: #1E293B;
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --border-ui: #1E293B;
+      --accent-teal: #2DD4BF;
+      --accent-coral: #FB7185;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease;
+    }
+
+    .app-shell {
+      background-color: var(--bg-shell);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .ui-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .ui-subtle {
+      background-color: var(--bg-subtle);
+      transition: background-color 0.3s ease;
+    }
+
+    .ui-border {
+      border-color: var(--border-ui);
+    }
+
+    .text-sub {
+      color: var(--text-sub);
+    }
+
+    /* Rich Photographic-Style Mesh Hero Gradients */
+    .hero-mesh-cover {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.45), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(244, 63, 94, 0.42), transparent 52%),
+        linear-gradient(135deg, #0F172A 0%, #115E59 55%, #0F172A 100%);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Live Map & Pulse Marker */
+    #live-quest-map {
+      height: 215px;
+      width: 100%;
+      z-index: 10;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      opacity: 0.75;
+    }
+    .user-gps-pulse {
+      width: 16px;
+      height: 16px;
+      background: #06B6D4;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(6, 182, 212, 0.35);
+    }
+
+    .toast-pop {
+      animation: toastSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- Toast Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-[390px]"></div>
+
+  <!-- Mobile App Container -->
+  <div class="app-shell w-full max-w-[430px] min-h-screen relative flex flex-col sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[34px] sm:overflow-hidden sm:border sm:border-slate-300/80 shadow-2xl">
+
+    <!-- =========================================================
+         SCREEN 1: MODERN ONBOARDING & ACCESS GATE
+         ========================================================= -->
+    <section id="gate-screen" class="flex-1 flex flex-col justify-between p-5">
+      <!-- Top App Bar -->
+      <header class="flex items-center justify-between pt-1">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-600 to-cyan-400 flex items-center justify-center text-white shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-extrabold tracking-tight text-sm block leading-none">ROCKIN' <span class="text-teal-600">TUK-TUK TRIPS</span></span>
+            <span class="font-mono text-[9px] text-sub uppercase tracking-wider">Scooter & Tuk-Tuk City Quests</span>
+          </div>
+        </div>
+        <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-full ui-card text-sub">
+          $5.99 / TEAM
+        </span>
+      </header>
+
+      <!-- Main Onboarding Hero Stack -->
+      <main class="my-auto py-3.5 space-y-3.5">
+        <!-- Full-Bleed Visual Hero Card -->
+        <div class="hero-mesh-cover rounded-3xl p-5 text-white relative overflow-hidden shadow-xl">
+          <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-mono text-[10px] font-semibold tracking-wider uppercase">$5.99 / Team (Price of a Beer!) · Mad Monkey Loop</span>
+          </div>
+
+          <h1 class="text-[28px] leading-[1.12] font-extrabold tracking-tight mb-2">
+            Rockin' Tuk-Tuk:<br/>
+            <span class="bg-gradient-to-r from-cyan-300 to-rose-300 bg-clip-text text-transparent">Phnom Penh Quests.</span>
+          </h1>
+
+          <p class="text-[12.5px] text-slate-200 leading-relaxed mb-4">
+            Start & end at Mad Monkey. Ride the 12-Stop City Explorer by day, or tackle the 12-Stop British-style Pub Crawl & Sights Loop by night. Unlock Conqueror-style stop postcards!
+          </p>
+
+          <!-- Step 1: Choose Your Ride Style Right at the Start -->
+          <div class="bg-black/25 backdrop-blur-md border border-white/15 rounded-2xl p-2.5">
+            <span class="font-mono text-[9px] uppercase tracking-wider text-cyan-200 block mb-1.5 px-1">1. Choose Your Ride Mode</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="gate-ride-scooter" onclick="selectGateRide('scooter')" class="bg-teal-500 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>
+                <span>Scooter Mode</span>
+              </button>
+              <button id="gate-ride-tuktuk" onclick="selectGateRide('tuktuk')" class="bg-white/10 text-white hover:bg-white/20 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 17h14v-6a5 5 0 0 0-5-5H8a3 3 0 0 0-3 3v8Z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>
+                <span>Tuk-Tuk / Walk</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Launch Night Pub Crawl vs Day City Tour -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <button onclick="unlockApp('MONKEY', 'night', gateSelectedRide)" class="w-full bg-gradient-to-r from-rose-500 via-pink-600 to-amber-500 hover:opacity-95 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-lg shadow-rose-500/25 transition flex items-center justify-between cursor-pointer">
+            <div class="text-left">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-rose-100 block">Night Edition · 12 Stops · Mad Monkey Loop</span>
+              <span class="text-sm font-extrabold">Launch Night Pub Crawl & Sights</span>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+          </button>
+
+          <button onclick="unlockApp('MONKEY', 'day', gateSelectedRide)" class="w-full bg-gradient-to-r from-teal-600 to-cyan-500 hover:from-teal-500 hover:to-cyan-400 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-md shadow-teal-600/20 transition flex items-center justify-between cursor-pointer">
+            <div class="text-left">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-cyan-100 block">Day Edition · 12 Must-Do & Quirky Stops</span>
+              <span class="text-sm font-extrabold">Launch Day City Explorer Tour</span>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+            </div>
+          </button>
+        </div>
+
+        <!-- Beacons Passcode Input Card -->
+        <div class="ui-card rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold">Have a $5.99 Beacons Passcode?</span>
+            <span class="font-mono text-[10px] text-teal-600 font-semibold">CODE: MONKEY</span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              id="passcode-input"
+              type="text"
+              placeholder="Enter code (e.g. MONKEY)"
+              class="flex-1 ui-subtle border ui-border focus:border-teal-500 focus:outline-none rounded-xl px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider placeholder:normal-case placeholder:font-sans placeholder:font-normal"
+            />
+            <button onclick="handleManualUnlock()" class="bg-slate-900 text-white hover:bg-slate-800 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0">
+              Unlock
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Trust Strip -->
+      <footer class="flex items-center justify-between text-[11px] text-sub font-medium px-1 pb-1">
+        <span>Zero App Store Download</span>
+        <span>·</span>
+        <span>Works on 4G / Hostel Wi-Fi</span>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: MAIN AUTHENTICATED APP SHELL
+         ========================================================= -->
+    <section id="app-workspace" class="hidden flex-1 flex-col pb-24">
+      <!-- Sticky Glassmorphic Top Header -->
+      <header class="sticky top-0 z-30 backdrop-blur-xl border-b ui-border px-4 pt-3.5 pb-3" style="background-color: color-mix(in srgb, var(--bg-shell) 86%, transparent);">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <button onclick="lockApp()" aria-label="Back to gate" class="w-8 h-8 rounded-xl ui-card flex items-center justify-center text-sub hover:text-teal-600 transition cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-sm tracking-tight">ROCKIN' <span class="text-teal-600">TUK-TUK</span></span>
+                <span id="active-code-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-600">MONKEY</span>
+              </div>
+              <span class="text-[11px] text-sub block">Mad Monkey Loop · Phnom Penh</span>
+            </div>
+          </div>
+
+          <!-- Live Circular Progress Ring -->
+          <div class="flex items-center gap-2.5">
+            <div class="text-right">
+              <span id="ring-label-count" class="font-mono text-xs font-bold block">0 / 12</span>
+              <span id="gps-km-header" class="text-[10px] text-sub block">0.0 km tracked</span>
+            </div>
+            <div class="relative w-10 h-10 flex items-center justify-center">
+              <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="3.5" class="text-slate-200 dark:text-slate-800"/>
+                <circle id="progress-ring-circle" cx="18" cy="18" r="14" fill="none" stroke="#0D9488" stroke-width="3.5" stroke-dasharray="87.96" stroke-dashoffset="87.96" stroke-linecap="round" class="transition-all duration-500"/>
+              </svg>
+              <span id="ring-percent" class="absolute font-mono text-[9px] font-bold">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day / Night Segmented Pill Switcher -->
+        <div id="mode-switcher-bar" class="ui-subtle p-1 rounded-2xl grid grid-cols-2 gap-1 border ui-border mb-2">
+          <button id="btn-mode-day" onclick="setTrailMode('day')" class="py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white text-slate-900 shadow-sm">
+            <svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+            <span>Day · 12 City Stops</span>
+          </button>
+          <button id="btn-mode-night" onclick="setTrailMode('night')" class="py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub">
+            <svg class="w-3.5 h-3.5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Night · 12 Pub Crawl</span>
+          </button>
+        </div>
+
+        <!-- Ride Vehicle Switcher (Scooter vs Tuk-Tuk) -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="ui-subtle p-1 rounded-xl grid grid-cols-2 gap-1 border ui-border flex-1">
+            <button id="btn-ride-scooter" onclick="setRideMode('scooter')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-teal-600 text-white shadow-sm">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>
+              <span>Scooter Mode</span>
+            </button>
+            <button id="btn-ride-tuktuk" onclick="setRideMode('tuktuk')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 17h14v-6a5 5 0 0 0-5-5H8a3 3 0 0 0-3 3v8Z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>
+              <span>Tuk-Tuk / Walk</span>
+            </button>
+          </div>
+          <button onclick="toggleLiveMap()" id="btn-toggle-map" class="ui-card px-3 py-2 rounded-xl text-[11px] font-extrabold text-teal-600 flex items-center gap-1 cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span>Map ON</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =======================================================
+           TAB 1: QUEST (LIVE GPS MAP + STEPPER + FOCUSED STOP)
+           ======================================================= -->
+      <div id="view-quest" class="flex-1 flex flex-col">
+        <!-- Real-Time Interactive GPS Map Card -->
+        <div id="live-map-wrapper" class="px-4 pt-3">
+          <div class="ui-card rounded-3xl overflow-hidden shadow-md">
+            <div class="px-3.5 py-2 flex items-center justify-between border-b ui-border text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <span id="gps-dot-indicator" class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                <span id="gps-status-text" class="font-mono font-bold text-teal-600">Locating your scooter GPS...</span>
+              </div>
+              <button onclick="recenterLiveMap()" class="font-mono text-[10px] font-bold underline text-sub hover:text-teal-600 cursor-pointer">
+                Recenter
+              </button>
+            </div>
+            <div id="live-quest-map"></div>
+          </div>
+        </div>
+
+        <!-- Stop Stepper Pills (1–12) -->
+        <div class="px-4 pt-3 pb-2">
+          <div id="stepper-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Focused Stop Container -->
+        <main id="focused-stop-container" class="px-4 pt-1 pb-6 flex-1 space-y-4">
+          <!-- Rendered by JS -->
+        </main>
+      </div>
+
+      <!-- =======================================================
+           TAB 2: TUK-TUK PASS (VIP FAMILY DRIVER + FAIR FARES)
+           ======================================================= -->
+      <div id="view-tuktuk" class="hidden flex-1 px-4 pt-4 pb-6 space-y-4">
+        <!-- Hero Charter Card -->
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white p-5 shadow-xl relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-400/20 text-teal-300 border border-teal-400/30">
+              VIP Partner Charter
+            </span>
+            <span class="font-mono text-xs font-bold text-cyan-300">$3.75 / person (4 riders)</span>
+          </div>
+
+          <h2 class="text-xl font-extrabold tracking-tight mb-1">Daytime Tuk-Tuk Charter ($15 / 3 Hrs)</h2>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            Best for the 12-Stop Daytime City Tour! Charter our vetted family driver—waits at every stop from Mad Monkey back to Mad Monkey. (At night, Bassac Lane & Walking Street are easily walkable!)
+          </p>
+
+          <!-- Driver Profile Strip -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 flex items-center gap-3.5 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center font-extrabold text-lg text-slate-950 shrink-0 shadow-md">
+              SK
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-sm">Sokha · Official Quest Driver</span>
+                <svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 4.4L18.5 4.1L19.6 7.6L22.6 9.8L21.5 13.3L22.6 16.8L19.6 19L18.5 22.5L14.8 22.2L12 24.6L9.2 22.2L5.5 22.5L4.4 19L1.4 16.8L2.5 13.3L1.4 9.8L4.4 7.6L5.5 4.1L9.2 4.4L12 2ZM10.5 16.5L17 10L15.6 8.6L10.5 13.7L8.4 11.6L7 13L10.5 16.5Z"/></svg>
+              </div>
+              <span class="font-mono text-[11px] text-cyan-200 block">Plate: PP-1K-8842 · English & Khmer</span>
+              <span class="text-[11px] text-slate-300 block mt-0.5">$15 Fixed 3-Hour Loop · Pay cash directly</span>
+            </div>
+          </div>
+
+          <!-- One-Tap Telegram / WhatsApp Booking Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openBookingModal('Telegram')" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs py-3 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.02.07.02.21 0 .33z"/></svg>
+              <span>Book via Telegram</span>
+            </button>
+            <button onclick="openBookingModal('WhatsApp')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-3 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.96 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.73.82 2.03.96.3.15.49.22.56.35.08.12.08.72-.16 1.4z"/></svg>
+              <span>Book via WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DIY PassApp / Grab Fair Fare Table -->
+        <div class="ui-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm">DIY PassApp / Grab Fare Table</h3>
+              <p class="text-[11px] text-sub">Riding solo? Never pay above these local rates.</p>
+            </div>
+            <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-lg ui-subtle">4,000៛ = $1</span>
+          </div>
+
+          <div class="divide-y ui-border text-xs">
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold block">Mad Monkey (St. 242) → St. 93 Murals</span>
+                <span class="text-[11px] text-sub">PassApp Tuk-Tuk · ~12 mins</span>
+              </div>
+              <span class="font-mono font-bold text-teal-600 shrink-0">5,500៛ ($1.40)</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold block">Central Market → Russian Market</span>
+                <span class="text-[11px] text-sub">Cross-town hop · ~15 mins</span>
+              </div>
+              <span class="font-mono font-bold text-teal-600 shrink-0">7,000៛ ($1.75)</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold block">Bassac Lane ↔ Walking Street (Fri–Sun)</span>
+                <span class="text-[11px] text-sub">Short riverside hop · ~8 mins</span>
+              </div>
+              <span class="font-mono font-bold text-rose-500 shrink-0">4,500៛ ($1.15)</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold block">Riverside → Mad Monkey (St. 242)</span>
+                <span class="text-[11px] text-sub">Late-night safe ride home · ~8 mins</span>
+              </div>
+              <span class="font-mono font-bold text-teal-600 shrink-0">4,500៛ ($1.15)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           TAB 3: POSTCARD STUDIO & CONQUEROR STAMPS + SOCIAL HUB
+           ======================================================= -->
+      <div id="view-postcard" class="hidden flex-1 px-4 pt-4 pb-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">Postcard & Social Hub</h2>
+            <p class="text-xs text-sub">Live GPS Route Stats + Conqueror Stop Stamps</p>
+          </div>
+          <!-- Theme Vibe Selector -->
+          <select id="pc-theme" onchange="renderPostcard()" class="ui-card rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none">
+            <option value="wrapped">Mekong Neon</option>
+            <option value="polarsteps">Clean Polarsteps</option>
+            <option value="sunset">Bassac Pub Crawl</option>
+          </select>
+        </div>
+
+        <!-- 9:16 Story Canvas Preview -->
+        <div class="ui-card rounded-3xl p-3 flex justify-center">
+          <canvas id="postcard-canvas" class="w-full max-w-[290px] h-auto rounded-2xl shadow-xl block"></canvas>
+        </div>
+
+        <!-- Customization Controls -->
+        <div class="ui-card rounded-3xl p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-mono text-[10px] font-bold uppercase text-sub block mb-1">Traveler / Crew Name</label>
+              <input id="pc-author" type="text" value="Mad Monkey Crew" maxlength="24" oninput="renderPostcard()" class="w-full ui-subtle border ui-border focus:border-teal-500 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="font-mono text-[10px] font-bold uppercase text-sub block mb-1">Add Photo / Clip Still</label>
+              <label class="w-full bg-teal-600/10 text-teal-600 border border-teal-500/30 hover:bg-teal-600/20 py-2 px-3 rounded-xl text-xs font-bold text-center block cursor-pointer transition">
+                + Snap / Upload
+                <input type="file" accept="image/*" class="hidden" onchange="handleStudioPhotoUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-mono text-[10px] font-bold uppercase text-sub block mb-1">Message to Family / Friends</label>
+            <input id="pc-caption" type="text" value="Conquered the Phnom Penh Night Pub Crawl & Sights Quest from Mad Monkey!" maxlength="92" oninput="renderPostcard()" class="w-full ui-subtle border ui-border focus:border-teal-500 focus:outline-none rounded-xl px-3 py-2 text-xs font-medium" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="sharePostcard()" class="bg-gradient-to-r from-teal-600 to-cyan-500 hover:opacity-95 text-white py-3 px-4 rounded-xl text-xs font-extrabold shadow-md shadow-teal-600/20 cursor-pointer transition">
+              Share to IG / TikTok / FB
+            </button>
+            <button onclick="downloadPostcard()" class="ui-subtle border ui-border hover:border-teal-500 py-3 px-4 rounded-xl text-xs font-extrabold cursor-pointer transition">
+              Save 9:16 PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Conqueror-Style Stop Postcard Gallery -->
+        <div class="ui-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-600">
+              Conqueror-Style Stop Stamps
+            </span>
+            <span id="stamp-progress-label" class="font-mono text-[10px] font-bold text-sub">0 Unlocked</span>
+          </div>
+          <p class="text-[11px] text-sub">
+            Just like Conqueror virtual runs—every stop unlocks an official Phnom Penh location postcard you can download & share individually!
+          </p>
+          <div id="conqueror-stamp-grid" class="grid grid-cols-2 gap-2 pt-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Facebook Group & Social Challenge Hub -->
+        <div class="ui-card rounded-3xl p-4 space-y-3 border-l-4 border-l-rose-500">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-500">
+              Monthly Wall of Fame & Free Beer Goal
+            </span>
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">#RockinTukTukTrips</span>
+          </div>
+          <p class="text-xs text-sub leading-relaxed">
+            Post your postcard or video clip to our <strong>Rockin' Tuk-Tuk Trips Cambodia Travelers</strong> Facebook Group (or tag <strong>@rockintuktuktrips</strong> on IG/TikTok) to enter the weekly <strong>Free Bucket / Beer Tab Draw</strong> at Mad Monkey!
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copySocialHashtags()" class="ui-subtle border ui-border hover:border-teal-500 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer transition">
+              Copy Tags & Caption
+            </button>
+            <a href="https://www.facebook.com/groups/" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-500 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold text-center transition">
+              Post to FB Group →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           TAB 4: LOCAL HACKS VAULT
+           ======================================================= -->
+      <div id="view-hacks" class="hidden flex-1 px-4 pt-4 pb-6 space-y-4">
+        <div class="rounded-3xl bg-gradient-to-r from-rose-500 to-amber-500 text-white p-5 shadow-lg">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider bg-black/20 px-2.5 py-1 rounded-full">
+            Pass Holder Bonus Unlocked
+          </span>
+          <h2 class="text-xl font-extrabold tracking-tight mt-2">Phnom Penh Backpacker Vault</h2>
+          <p class="text-xs text-rose-50 mt-1">
+            Save $20+ today with real local drink deals, $1.50 street eats & survival Khmer.
+          </p>
+        </div>
+
+        <!-- Happy Hour & Cheap Eats -->
+        <div class="ui-card rounded-3xl p-4 space-y-3">
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>$0.50–$0.75 Happy Hours & $1.50 Eats</span>
+          </h3>
+          <div class="space-y-2.5 text-xs">
+            <div class="ui-subtle rounded-2xl p-3">
+              <div class="flex justify-between font-bold mb-0.5">
+                <span>Street 172 (Daun Penh)</span>
+                <span class="font-mono text-teal-600">$0.50–$0.75 Drafts</span>
+              </div>
+              <p class="text-sub text-[11px]">Best afternoon/sunset backpacker strip. Grab $2.50 Beef Lok Lak or $1.50 fried noodles right off the street.</p>
+            </div>
+            <div class="ui-subtle rounded-2xl p-3">
+              <div class="flex justify-between font-bold mb-0.5">
+                <span>Street 308 & Bassac Lane</span>
+                <span class="font-mono text-rose-500">5PM–8PM 2-for-1</span>
+              </div>
+              <p class="text-sub text-[11px]">Hit the micro-bars early for half-price craft cocktails before the DJ crowd arrives at 10 PM.</p>
+            </div>
+            <div class="ui-subtle rounded-2xl p-3">
+              <div class="flex justify-between font-bold mb-0.5">
+                <span>Morning Num Pang & Iced Coffee</span>
+                <span class="font-mono text-teal-600">4,000–6,000៛ ($1–$1.50)</span>
+              </div>
+              <p class="text-sub text-[11px]">Look for street carts with fresh baguettes, pickled papaya & condensed-milk iced coffee (*Kafé Teuk Doh Ko*).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khmer Survival Phrases -->
+        <div class="ui-card rounded-3xl p-4 space-y-3">
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+            <span>5 Instant Khmer Survival Phrases</span>
+          </h3>
+          <div class="divide-y ui-border text-xs">
+            <div class="py-2 flex justify-between items-center">
+              <span class="font-bold">Sua s'dei / Sok sabai</span>
+              <span class="text-sub">Hello / How are you?</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="font-bold">Aw kohn chraen</span>
+              <span class="text-sub">Thank you very much</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="font-bold">Thlai pon-man?</span>
+              <span class="text-sub">How much does this cost?</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="font-bold">Chhop ti nih</span>
+              <span class="text-sub">Stop right here (to tuk-tuk)</span>
+            </div>
+            <div class="py-2 flex justify-between items-center">
+              <span class="font-bold">Ot te, aw kohn</span>
+              <span class="text-sub">No thank you (polite decline)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           MODERN 4-TAB FLOATING GLASS BOTTOM NAVIGATION
+           ======================================================= -->
+      <nav aria-label="Bottom Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 border-t ui-border backdrop-blur-xl px-3 py-2" style="background-color: color-mix(in srgb, var(--bg-shell) 90%, transparent);">
+        <div class="grid grid-cols-4 gap-1">
+          <button id="nav-quest" onclick="switchTab('quest')" class="py-1.5 px-1 rounded-2xl flex flex-col items-center gap-1 text-teal-600 font-bold transition cursor-pointer">
+            <span id="nav-quest-icon">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>
+            </span>
+            <span id="nav-quest-label" class="text-[10px]">Scooter</span>
+          </button>
+
+          <button id="nav-tuktuk" onclick="switchTab('tuktuk')" class="py-1.5 px-1 rounded-2xl flex flex-col items-center gap-1 text-sub font-semibold transition cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 17h14v-6a5 5 0 0 0-5-5H8a3 3 0 0 0-3 3v8Z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>
+            <span class="text-[10px]">Rides</span>
+          </button>
+
+          <button id="nav-postcard" onclick="switchTab('postcard')" class="py-1.5 px-1 rounded-2xl flex flex-col items-center gap-1 text-sub font-semibold transition cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+            <span class="text-[10px]">Postcard</span>
+          </button>
+
+          <button id="nav-hacks" onclick="switchTab('hacks')" class="py-1.5 px-1 rounded-2xl flex flex-col items-center gap-1 text-sub font-semibold transition cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span class="text-[10px]">Local Hacks</span>
+          </button>
+        </div>
+      </nav>
+    </section>
+
+    <!-- =========================================================
+         MODAL 1: FULL-SCREEN HIGH-CONTRAST KHMER DRIVER CARD
+         ========================================================= -->
+    <div id="driver-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white text-slate-900 w-full max-w-[390px] rounded-3xl p-6 space-y-5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-700">
+            Show Your Driver
+          </span>
+          <button onclick="closeDriverModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center space-y-2.5">
+          <span class="text-xs font-semibold text-slate-500 block">សូមជូនខ្ញុំទៅ (Please take me to)</span>
+          <div id="modal-khmer" class="font-khmer text-3xl font-bold text-slate-900 leading-snug">
+            ផ្លូវលេខ ៩៣ បឹងកក់
+          </div>
+          <div id="modal-phonetic" class="font-mono text-xs font-bold text-teal-600">
+            "Plov Lek 93, Boeung Kak"
+          </div>
+          <div id="modal-english" class="text-base font-extrabold text-slate-800 pt-1">
+            Street 93 Graffiti Alley
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-teal-50/70 border border-teal-100 rounded-2xl px-4 py-3 text-xs">
+          <span class="font-semibold text-slate-600">Est. PassApp Fare</span>
+          <span id="modal-fare" class="font-mono font-bold text-teal-700">5,500 KHR (~$1.40)</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="modal-map-btn" href="#" target="_blank" rel="noopener noreferrer" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-3.5 px-4 rounded-xl text-center transition">
+            Open Google Maps
+          </a>
+          <button onclick="closeDriverModal()" class="bg-slate-900 text-white font-bold text-xs py-3.5 px-4 rounded-xl cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: VIP FAMILY DRIVER BOOKING SHEET
+         ========================================================= -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white text-slate-900 w-full max-w-[390px] rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span id="booking-platform-badge" class="font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-50 text-cyan-700">
+            Telegram Dispatch
+          </span>
+          <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-extrabold">Message Sokha ($15 / 3-Hr Loop)</h3>
+          <p class="text-xs text-slate-500 mt-1">
+            Tap copy below and send directly to Sokha to lock in your pickup outside Mad Monkey (St. 242) or your hostel.
+          </p>
+        </div>
+
+        <div id="booking-msg-text" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 font-mono text-[11px] text-slate-800 leading-relaxed">
+          Sok Sabai Sokha! We have a Rockin' Tuk-Tuk Trips Pass (MONKEY). Can we book your tuk-tuk for the 3-hr Daytime City Loop ($15 total) picking up at Mad Monkey St. 242?
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyBookingMsg()" class="bg-slate-900 text-white font-bold text-xs py-3 px-4 rounded-xl cursor-pointer">
+            Copy Message
+          </button>
+          <button onclick="closeBookingModal(); showToast('Ready to paste into chat!');" class="bg-teal-600 text-white font-bold text-xs py-3 px-4 rounded-xl cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: CONQUEROR-STYLE SINGLE STOP POSTCARD PREVIEW
+         ========================================================= -->
+    <div id="stop-postcard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white text-slate-900 w-full max-w-[380px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
+            Milestone Postcard Unlocked!
+          </span>
+          <button onclick="closeStopPostcardModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div class="flex justify-center bg-slate-100 rounded-2xl p-2">
+          <canvas id="single-stop-canvas" class="w-full max-w-[280px] h-auto rounded-xl shadow-md block"></canvas>
+        </div>
+
+        <!-- Add/Replace Photo Directly on Stop Postcard -->
+        <label class="w-full bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 font-extrabold text-xs py-2.5 px-4 rounded-xl cursor-pointer flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Snap / Add Your Selfie to This Card</span>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSingleStopModalPhoto(event)" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="shareSingleStopCard()" class="bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-xs py-3 px-4 rounded-xl cursor-pointer shadow-sm">
+            Share to IG / TikTok / FB
+          </button>
+          <button onclick="downloadSingleStopCard()" class="bg-slate-900 text-white font-extrabold text-xs py-3 px-4 rounded-xl cursor-pointer">
+            Save PNG
+          </button>
+        </div>
+
+        <!-- Quick Social App Launchers (For Desktop / Browsers Without Native File Share) -->
+        <div id="social-launch-strip" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <p class="text-[11px] font-bold text-slate-700 text-center">
+            Image saved & #RockinTukTukTrips caption copied! Open app to post:
+          </p>
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-extrabold">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white py-2 rounded-xl">Instagram</a>
+            <a href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer" class="bg-slate-900 text-white py-2 rounded-xl">TikTok</a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white py-2 rounded-xl">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       APP DATA & INTERACTIVE LOGIC
+       ========================================================= -->
+  <script>
+    const QUEST_ROUTES = {
+      day: [
+        {
+          id: "d1",
+          num: 1,
+          short: "Mad Monkey",
+          title: "Mad Monkey Hostel (Start Line)",
+          area: "Street 242 · Daun Penh",
+          lat: 11.5579,
+          lng: 104.9255,
+          coords: "11.5579° N, 104.9255° E",
+          distance: "Start Point",
+          fare: "Start ($0)",
+          scooterTip: "Check mirrors, helmet strap & phone mount on St. 242 before pulling onto Norodom or St. 51.",
+          khmer: "ម៉ាដ ម៉ាន់ឃី ផ្លូវ ២៤២",
+          phonetic: "Mad Monkey, Plov 242",
+          badge: "START: ST. 242",
+          fact: "Street 242 sits right between BKK1 and Daun Penh—an easy launchpad to reach every major landmark in under 12 minutes.",
+          gradient: "linear-gradient(135deg, #0D9488 0%, #0284C7 55%, #F59E0B 100%)",
+          story: "Kick off your 12-stop Phnom Penh City Explorer right outside Mad Monkey on Street 242. Fuel up with an iced coffee and roll out.",
+          riddle: "Look along Street 242 outside the hostel. What iconic Cambodian three-wheeled carriage lines up waiting for travelers?",
+          options: ["Khmer Remork Tuk-Tuks", "Double-decker red buses", "Yellow subway cabs"],
+          answer: 0,
+          photoPrompt: "Snap a 'Ready to Roll' squad selfie outside Mad Monkey before hitting the road.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mad+Monkey+Hostel+Phnom+Penh"
+        },
+        {
+          id: "d2",
+          num: 2,
+          short: "Wat Langka Cats",
+          title: "Wat Langka's Hidden Pagoda & Temple Cats",
+          area: "Street 51 & Sihanouk Blvd",
+          lat: 11.5553,
+          lng: 104.9257,
+          coords: "11.5553° N, 104.9257° E",
+          distance: "300m south",
+          fare: "Walkable ($0)",
+          scooterTip: "Roll quietly through the St. 51 side gate—park respectfully by the trees away from monk quarters.",
+          khmer: "វត្តលង្កា ផ្លូវ ៥១",
+          phonetic: "Wat Langka, Plov 51",
+          badge: "WAT LANGKA",
+          fact: "Founded in 1422 as a sanctuary for Buddhist scriptures from Sri Lanka, Wat Langka is also famous among locals as Phnom Penh's unofficial street-cat sanctuary.",
+          gradient: "linear-gradient(135deg, #D97706 0%, #0D9488 60%, #0F172A 100%)",
+          story: "Just two minutes from Mad Monkey sits one of Phnom Penh's five original pagodas—a peaceful golden stupa courtyard where dozens of rescued temple cats nap in the shade.",
+          riddle: "Walk past the saffron-robed monks into the stupa courtyard. What furry 'guardians' lounge around the temple steps?",
+          options: ["Dozens of temple cats", "Flamingos", "Alpacas"],
+          answer: 0,
+          photoPrompt: "Snap a respectful photo of the golden stupas or a sleeping temple cat (don't wake it!).",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Wat+Langka+Phnom+Penh"
+        },
+        {
+          id: "d3",
+          num: 3,
+          short: "Olympic Stadium",
+          title: "National Olympic Stadium (Vann Molyvann Gem)",
+          area: "Charles de Gaulle Blvd · 1964",
+          lat: 11.5585,
+          lng: 104.9121,
+          coords: "11.5585° N, 104.9121° E",
+          distance: "1.6 km west",
+          fare: "5,000 KHR (~$1.25)",
+          scooterTip: "Enter via the St. 217 / Charles de Gaulle gate (1,000៛ moto parking)—ride up to the giant concrete staircase plaza.",
+          khmer: "ពហុកីឡដ្ឋានជាតិអូឡាំពិក",
+          phonetic: "Olympic Stadium",
+          badge: "1964 ICON",
+          fact: "Built in 1964 by Cambodia's master architect Vann Molyvann—despite the name, it never hosted the Olympics, and its concrete moats were engineered like Angkor Wat's ancient reservoirs.",
+          gradient: "linear-gradient(135deg, #0284C7 0%, #0D9488 55%, #F59E0B 100%)",
+          story: "Phnom Penh's answer to brutalist-meets-Angkorian architecture: soaring concrete grandstands, giant water-harvesting moats, and sweeping skyline views.",
+          riddle: "Climb the wide concrete steps to the upper plaza. What ancient Cambodian temple complex inspired the stadium's water moats and raised platforms?",
+          options: ["Angkor Wat", "Borobudur", "Taj Mahal"],
+          answer: 0,
+          photoPrompt: "Wide-angle architectural shot on the giant concrete steps with the skyline behind you.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=National+Olympic+Stadium+Phnom+Penh"
+        },
+        {
+          id: "d4",
+          num: 4,
+          short: "O Russei Maze",
+          title: "O Russei Market's Multi-Level Ramp Maze",
+          area: "Street 182 · Chinatown Edge",
+          lat: 11.5618,
+          lng: 104.9163,
+          coords: "11.5618° N, 104.9163° E",
+          distance: "800m northeast",
+          fare: "4,000 KHR (~$1.00)",
+          scooterTip: "Do NOT ride up the indoor spiral ramps unless you're bold—park outside on St. 182 (1,000៛) and walk in!",
+          khmer: "ផ្សារអូរឫស្សី",
+          phonetic: "Phsar O Russei",
+          badge: "O RUSSEI MAZE",
+          fact: "Unlike touristy markets, O Russei is a chaotic three-story concrete labyrinth where locals buy everything from live eels and dried squid to gold and motorbike parts.",
+          gradient: "linear-gradient(135deg, #E11D48 0%, #D97706 55%, #0F172A 100%)",
+          story: "If you want pure, unfiltered local Phnom Penh energy, step inside O Russei—where motorbikes zip up indoor concrete ramps right past towers of dried shrimp and tropical fruit.",
+          riddle: "Look at the wide concrete ramps connecting the floors inside O Russei Market. What surprises first-time visitors by riding right up into the building?",
+          options: ["Motorbikes & delivery scooters", "Golf carts", "Horse carriages"],
+          answer: 0,
+          photoPrompt: "Action shot looking up the chaotic multi-level ramps inside O Russei Market.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Orussey+Market+Phnom+Penh"
+        },
+        {
+          id: "d5",
+          num: 5,
+          short: "St. 93 Murals",
+          title: "Street 93 Railway Graffiti Alley",
+          area: "Boeung Kak · Old Tracks",
+          lat: 11.5762,
+          lng: 104.9128,
+          coords: "11.5762° N, 104.9128° E",
+          distance: "1.9 km north",
+          fare: "5,000 KHR (~$1.25)",
+          scooterTip: "Easy curb parking right beside the old iron rails—watch out for loose gravel when turning.",
+          khmer: "ផ្លូវលេខ ៩៣ បឹងកក់",
+          phonetic: "Plov Lek 93, Boeung Kak",
+          badge: "ST. 93 MURALS",
+          fact: "Local and international street artists transformed the old lakeside railway shophouses into Phnom Penh's largest open-air gallery.",
+          gradient: "linear-gradient(135deg, #0D9488 0%, #0284C7 55%, #F43F5E 100%)",
+          story: "Hidden off the main boulevards, Phnom Penh’s former lakeside railway tracks cut straight through walls bursting with giant Khmer murals and spray-painted portraits.",
+          riddle: "Walk 30 meters down the alley and look down at the ground between the painted shophouses. What runs straight down the middle of the lane?",
+          options: ["Old iron railway tracks", "A wooden canal bridge", "Blue mosaic tiles"],
+          answer: 0,
+          photoPrompt: "Recreate the pose of your favorite mural character on Street 93.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Street+93+Phnom+Penh+Street+Art"
+        },
+        {
+          id: "d6",
+          num: 6,
+          short: "Wat Phnom",
+          title: "Wat Phnom Giant Grass Clock & Monkeys",
+          area: "Daun Penh · Hillside",
+          lat: 11.5761,
+          lng: 104.9231,
+          coords: "11.5761° N, 104.9231° E",
+          distance: "1.3 km east",
+          fare: "4,500 KHR (~$1.15)",
+          scooterTip: "Park on the south garden edge (St. 96) & empty your scooter front basket—macaques love stealing water bottles & snacks!",
+          khmer: "នាឡិកាផ្កា វត្តភ្នំ",
+          phonetic: "Nealika Pka, Wat Phnom",
+          badge: "WAT PHNOM CLOCK",
+          fact: "Phnom Penh literally translates to 'Penh's Hill'—named after Daun Penh, who built the original stupa here in 1372.",
+          gradient: "linear-gradient(135deg, #059669 0%, #0D9488 60%, #06B6D4 100%)",
+          story: "Circle the shady outer park path at the base of the 27-meter hill to spot the giant working floral clock and the troop of long-tailed macaques hanging around the railings.",
+          riddle: "Walk around the giant hillside clock. What powers its moving hands, and what sits right beside the garden border?",
+          options: ["Working clock hands set into trimmed grass & flowers", "A sundial shadow pole", "A waterwheel"],
+          answer: 0,
+          photoPrompt: "Point at the exact time on the giant grass clock (bonus if a monkey sneaks into frame!).",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Wat+Phnom+Giant+Clock+Phnom+Penh"
+        },
+        {
+          id: "d7",
+          num: 7,
+          short: "Ghost Post Office",
+          title: "Colonial Post Office & 'Ghost' French Quarter",
+          area: "Street 13 & Street 102 · Wat Phnom",
+          lat: 11.5768,
+          lng: 104.9267,
+          coords: "11.5768° N, 104.9267° E",
+          distance: "450m east",
+          fare: "Walkable ($0)",
+          scooterTip: "Wide colonial square with super easy scooter parking right outside the yellow post office arches.",
+          khmer: "ប្រៃសណីយ៍កម្ពុជា ផ្លូវ ១៣",
+          phonetic: "Post Office, Plov 13",
+          badge: "FRENCH QUARTER",
+          fact: "Built in 1895, the mustard-yellow Post Office sits beside eerie, vine-draped abandoned 1920s colonial mansions that feel frozen in time.",
+          gradient: "linear-gradient(135deg, #B45309 0%, #0F172A 60%, #0D9488 100%)",
+          story: "One block east of Wat Phnom lies Phnom Penh's atmospheric old French Quarter—where a working 1895 yellow post office faces mysterious, abandoned colonial villas.",
+          riddle: "Stand in the quiet square facing the grand 1895 Post Office building. What color is its classic French-colonial facade?",
+          options: ["Mustard yellow & white", "Bright neon pink", "Jet black"],
+          answer: 0,
+          photoPrompt: "Vintage travel shot in front of the 1895 colonial arches or crumbling villas next door.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Phnom+Penh+Post+Office+Street+13"
+        },
+        {
+          id: "d8",
+          num: 8,
+          short: "Central Market",
+          title: "Phsar Thmei (1937 Art Deco Dome)",
+          area: "Daun Penh · Street 130",
+          lat: 11.5696,
+          lng: 104.9211,
+          coords: "11.5696° N, 104.9211° E",
+          distance: "1.1 km southwest",
+          fare: "4,000 KHR (~$1.00)",
+          scooterTip: "Use the marked perimeter moto parking bays on St. 130 (1,000៛ ticket) so your bike isn't blocked in.",
+          khmer: "ផ្សារធំថ្មី",
+          phonetic: "Phsar Thmei",
+          badge: "ART DECO DOME",
+          fact: "When completed in 1937 during the French colonial era, Phsar Thmei's 26-meter central dome was one of the largest in Asia.",
+          gradient: "linear-gradient(135deg, #D97706 0%, #F59E0B 55%, #0D9488 100%)",
+          story: "Step beneath the soaring yellow Art Deco dome shaped like a giant four-winged cross—famous for antique watches, silver jewelry, and steaming street-food stalls.",
+          riddle: "Stand right in the dead center underneath the massive yellow dome and look up. How many grand wings branch out from the central rotunda?",
+          options: ["Four giant wings", "Two narrow tunnels", "Six circular towers"],
+          answer: 0,
+          photoPrompt: "Wide-angle upward shot under the giant yellow Art Deco dome.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Central+Market+Phsar+Thmei+Phnom+Penh"
+        },
+        {
+          id: "d9",
+          num: 9,
+          short: "Royal Palace & River",
+          title: "Royal Palace Esplanade & Tonle Sap Confluence",
+          area: "Sisowath Quay & Sothearos Blvd",
+          lat: 11.5638,
+          lng: 104.9314,
+          coords: "11.5638° N, 104.9314° E",
+          distance: "1.3 km southeast",
+          fare: "4,500 KHR (~$1.15)",
+          scooterTip: "Pull onto the riverfront edge across from the Royal Palace park—watch for flapping pigeons taking off in unison!",
+          khmer: "ព្រះបរមរាជវាំង មាត់ទន្លេ",
+          phonetic: "Preah Barom Reacheaveang",
+          badge: "ROYAL PALACE",
+          fact: "Right in front of the Royal Palace, four river arms meet in an 'X' (Chaktomuk)—the only river in the world that reverses direction twice a year!",
+          gradient: "linear-gradient(135deg, #0D9488 0%, #F59E0B 55%, #E11D48 100%)",
+          story: "No $10 palace ticket required—admire the glittering golden Khmer spires from the riverfront park where hundreds of pigeons swirl in front of the Four Faces river junction.",
+          riddle: "Look across the riverfront park at the Royal Palace roofline. What mythical half-bird, half-human figures support the golden eaves?",
+          options: ["Kinnari figurines", "Stone gargoyles", "Mermaids"],
+          answer: 0,
+          photoPrompt: "Golden palace spires behind you with swirling riverfront pigeons!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Royal+Palace+Phnom+Penh"
+        },
+        {
+          id: "d10",
+          num: 10,
+          short: "Russian Market",
+          title: "Tuol Tom Poung (Russian Market)",
+          area: "Chamkarmon · Street 163",
+          lat: 11.5407,
+          lng: 104.9143,
+          coords: "11.5407° N, 104.9143° E",
+          distance: "3.2 km southwest",
+          fare: "6,500 KHR (~$1.65)",
+          scooterTip: "Park at the St. 163 / St. 440 corner moto lot (1,000៛) — the inner market lanes are narrow and packed.",
+          khmer: "ផ្សារទួលទំពូង (ផ្សាររុស្ស៊ី)",
+          phonetic: "Phsar Tuol Tom Poung",
+          badge: "RUSSIAN MARKET",
+          fact: "It earned the nickname 'Russian Market' in the 1980s when Soviet expats shopped here for rare imported goods and souvenirs.",
+          gradient: "linear-gradient(135deg, #E11D48 0%, #F59E0B 55%, #0F172A 100%)",
+          story: "Dive into a sensory maze of narrow aisles packed with hand-carved wood, vintage Moto plates, spices, and famous iced-coffee stalls hidden in the center food court.",
+          riddle: "Wind your way into the central food section inside the market. What famous sweet drink is brewed through cloth socks over huge blocks of ice?",
+          options: ["Khmer Iced Coffee (Kafé Teuk Doh Ko)", "Matcha green tea", "Hot apple cider"],
+          answer: 0,
+          photoPrompt: "Snap a photo inside the bustling market aisles or with a traditional Khmer iced coffee.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Russian+Market+Phnom+Penh"
+        },
+        {
+          id: "d11",
+          num: 11,
+          short: "Independence",
+          title: "Independence Monument & Naga Fountains",
+          area: "Norodom & Sihanouk Blvd",
+          lat: 11.5564,
+          lng: 104.9282,
+          coords: "11.5564° N, 104.9282° E",
+          distance: "2.4 km northeast",
+          fare: "5,500 KHR (~$1.40)",
+          scooterTip: "Take the roundabout carefully—pull off along the east park median strip to snap photos safely.",
+          khmer: "វិមានឯករាជ្យ",
+          phonetic: "Vimean Ekareach",
+          badge: "INDEPENDENCE SPIRE",
+          fact: "Designed by legendary Cambodian architect Vann Molyvann in 1958, its 100 carved Naga heads symbolize protection and rebirth.",
+          gradient: "linear-gradient(135deg, #B45309 0%, #F43F5E 55%, #0D9488 100%)",
+          story: "Standing tall where Phnom Penh's two grandest boulevards intersect, this red-sandstone lotus tower was modeled after the central towers of Angkor Wat.",
+          riddle: "Look closely at the corners jutting out from the tiered red-sandstone levels. What mythical multi-headed serpents guard every tier?",
+          options: ["Seven-headed Nagas", "Stone elephants", "Golden garudas"],
+          answer: 0,
+          photoPrompt: "Forced-perspective shot pinching the lotus spire between your fingers!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Independence+Monument+Phnom+Penh"
+        },
+        {
+          id: "d12",
+          num: 12,
+          short: "Mad Monkey Finish",
+          title: "Mad Monkey Rooftop & Bar Finish",
+          area: "Street 242 · Back at Base",
+          lat: 11.5579,
+          lng: 104.9255,
+          coords: "11.5579° N, 104.9255° E",
+          distance: "450m west · Loop Complete!",
+          fare: "Walkable ($0)",
+          scooterTip: "Park back in the hostel bay, lock steering, and head straight to the bar!",
+          khmer: "ម៉ាដ ម៉ាន់ឃី ផ្លូវ ២៤២",
+          phonetic: "Mad Monkey, Plov 242",
+          badge: "DAY LOOP FINISHER",
+          fact: "12 stops conquered! You covered Phnom Penh's temple cats, 1964 stadium, chaotic markets, French ghost quarter, and royal riverfront.",
+          gradient: "linear-gradient(135deg, #F43F5E 0%, #EC4899 55%, #06B6D4 100%)",
+          story: "Welcome back to Mad Monkey! Export your 9:16 GPS Story Postcard, share it to the Facebook group with #RockinTukTukTrips, and grab a cold celebratory drink.",
+          riddle: "Final Check: Tap below to claim your 12-Stop Day City Explorer Finisher postcard!",
+          options: ["Claim Day Finisher Postcard", "Still parking the scooter"],
+          answer: 0,
+          photoPrompt: "Victory cheers back at Mad Monkey with your crew!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mad+Monkey+Hostel+Phnom+Penh"
+        }
+      ],
+      night: [
+        {
+          id: "n1",
+          num: 1,
+          short: "Mad Monkey Start",
+          title: "Mad Monkey Warm-Up Round (Start)",
+          area: "Street 242 · Daun Penh",
+          lat: 11.5579,
+          lng: 104.9255,
+          coords: "11.5579° N, 104.9255° E",
+          distance: "Start Point",
+          fare: "Start ($0)",
+          scooterTip: "Check headlights & tail-light before rolling out, or leave the bike parked at the hostel if you're drinking!",
+          khmer: "ម៉ាដ ម៉ាន់ឃី ផ្លូវ ២៤២",
+          phonetic: "Mad Monkey, Plov 242",
+          badge: "PUB CRAWL KICKOFF",
+          fact: "Rule #1 of a proper British-style Phnom Penh pub crawl: start hydrated, agree on a meeting spot, and never pay over $1.50 for a draft Angkor!",
+          gradient: "linear-gradient(135deg, #F43F5E 0%, #B45309 55%, #0F172A 100%)",
+          story: "Assemble your squad at Mad Monkey on Street 242. Set your crew name in the Postcard Studio, clink your first glasses, and head south toward BKK1.",
+          riddle: "Before leaving base: What is the classic Cambodian golden lager you'll spot on almost every tap tonight?",
+          options: ["Angkor or Cambodia Beer", "Guinness Stout only", "Warm Bitter"],
+          answer: 0,
+          photoPrompt: "Opening round 'Before Photo' with your crew at Mad Monkey!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mad+Monkey+Hostel+Phnom+Penh"
+        },
+        {
+          id: "n2",
+          num: 2,
+          short: "Independence Glow",
+          title: "Independence Monument & Park Aerobics",
+          area: "Norodom & Sihanouk Blvd",
+          lat: 11.5564,
+          lng: 104.9282,
+          coords: "11.5564° N, 104.9282° E",
+          distance: "450m southeast",
+          fare: "Walkable ($0)",
+          scooterTip: "Pull onto the east park median strip (1,000៛ attended parking) to watch the monument lights and evening park aerobics.",
+          khmer: "វិមានឯករាជ្យ",
+          phonetic: "Vimean Ekareach",
+          badge: "GOLDEN MONUMENT",
+          fact: "Every evening around dusk, floodlights turn the monument's red sandstone into glowing amber while locals gather for open-air dance workouts.",
+          gradient: "linear-gradient(135deg, #1E1B4B 0%, #B45309 55%, #F43F5E 100%)",
+          story: "On your way to Bassac Lane, stop at the glowing lotus monument and spot the massive outdoor aerobics classes blasting Khmer pop across the park.",
+          riddle: "Watch the park strip beside the monument for 30 seconds. What are dozens of locals doing together in rows?",
+          options: ["Synchronized outdoor aerobics", "Ice skating", "Playing cricket"],
+          answer: 0,
+          photoPrompt: "Crew shot with the glowing golden monument (bonus: jump into the aerobics line for 5 seconds!).",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Independence+Monument+Phnom+Penh"
+        },
+        {
+          id: "n3",
+          num: 3,
+          short: "Bassac Entry",
+          title: "Bassac Lane — Stop 1: The Alleyway Entrance",
+          area: "Off Street 308 · BKK1",
+          lat: 11.5539,
+          lng: 104.9289,
+          coords: "11.5539° N, 104.9289° E",
+          distance: "350m south",
+          fare: "Walkable ($0)",
+          scooterTip: "Park on Street 308 with the vested parking attendants (2,000៛)—never ride into the narrow pedestrian alley!",
+          khmer: "បាសាក់ឡេន ផ្លូវ ៣០៨",
+          phonetic: "Bassac Lane, Plov 308",
+          badge: "BASSAC ENTRY",
+          fact: "Once a quiet residential dead-end behind Bassac Street, this narrow lane exploded into Phnom Penh's premier micro-bar labyrinth.",
+          gradient: "linear-gradient(135deg, #311042 0%, #F43F5E 55%, #06B6D4 100%)",
+          story: "Slip off Street 308 into the fairy-lit canyon of Bassac Lane, where tiny themed bars sit shoulder-to-shoulder with outdoor stools spilling onto the brick path.",
+          riddle: "Walk down the main spine of Bassac Lane and look at the barfronts. How wide is the alleyway?",
+          options: ["Narrow pedestrian lane — just wide enough for stools & walkers", "Four-lane highway", "An indoor shopping mall"],
+          answer: 0,
+          photoPrompt: "Neon entrance selfie under the glowing Bassac Lane signs.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bassac+Lane+Phnom+Penh"
+        },
+        {
+          id: "n4",
+          num: 4,
+          short: "Secret Door Bar",
+          title: "Bassac Lane — Stop 2: Hidden Speakeasy Hunt",
+          area: "Bassac Lane Side Alley",
+          lat: 11.5537,
+          lng: 104.9293,
+          coords: "11.5537° N, 104.9293° E",
+          distance: "50m down side lane",
+          fare: "Walkable ($0)",
+          scooterTip: "Already parked on St. 308—explore the side offshoots on foot!",
+          khmer: "បារសម្ងាត់ បាសាក់ឡេន",
+          phonetic: "Hidden Bar, Bassac Lane",
+          badge: "SPEAKEASY HUNTER",
+          fact: "Several Bassac Lane bars hide behind disguised doorways—including vintage bookshelves, phone booths, and unmarked wooden shutters.",
+          gradient: "linear-gradient(135deg, #090D16 0%, #7C3AED 55%, #F43F5E 100%)",
+          story: "Branch off the main lane into the side alleys to hunt down one of Bassac's disguised speakeasy doors (like The Library or White Rabbit) for a quick round.",
+          riddle: "Pub Crawl Mission: Find a bar with a disguised entrance or quirky theme sign, and cheers with someone at the next table!",
+          options: ["Found it & clinked glasses!", "Still hunting the secret door"],
+          answer: 0,
+          photoPrompt: "Snap the disguised doorway or your wildest cocktail garnish inside!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=The+Library+Bassac+Lane+Phnom+Penh"
+        },
+        {
+          id: "n5",
+          num: 5,
+          short: "St. 308 Social",
+          title: "Bassac Lane — Stop 3: Street 308 Corner Toast",
+          area: "Street 308 · BKK1",
+          lat: 11.5542,
+          lng: 104.9296,
+          coords: "11.5542° N, 104.9296° E",
+          distance: "60m east",
+          fare: "Walkable ($0)",
+          scooterTip: "Grab a quick bottle of water from a St. 308 minimart before heading east toward Koh Pich.",
+          khmer: "ផ្លូវលេខ ៣០៨",
+          phonetic: "Plov Lek 308",
+          badge: "ST. 308 SOCIAL",
+          fact: "Street 308 connects Bassac Lane straight toward Norodom and the riverfront, lined with craft beer taps and late-night taco/burger stands.",
+          gradient: "linear-gradient(135deg, #0F172A 0%, #06B6D4 55%, #10B981 100%)",
+          story: "Step back onto Street 308 for one last BKK1 toast—bonus points if you trade travel stories with a stranger from a different country.",
+          riddle: "Social Challenge: Ask a fellow traveler on Street 308 where they're heading next in Cambodia!",
+          options: ["Swapped travel tips!", "Heading to the next stop"],
+          answer: 0,
+          photoPrompt: "Group cheers shot with a new mate you met on Street 308.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Street+308+Phnom+Penh"
+        },
+        {
+          id: "n6",
+          num: 6,
+          short: "Giant Boat & Neon",
+          title: "NagaWorld Giant Boat & Koh Pich Bridge Lights",
+          area: "Sothearos Blvd · Bassac River",
+          lat: 11.5558,
+          lng: 104.9365,
+          coords: "11.5558° N, 104.9365° E",
+          distance: "800m east",
+          fare: "4,000 KHR (~$1.00)",
+          scooterTip: "Cruise past the giant LED-lit luxury ship building and the glowing Koh Pich suspension bridges—easy pull-over by the park fountains.",
+          khmer: "ណាហ្គាវើល និង កោះពេជ្រ",
+          phonetic: "NagaWorld & Koh Pich",
+          badge: "NEON BOAT & BRIDGES",
+          fact: "This surreal stretch feels like mini-Macau meets Paris: a massive illuminated boat-shaped complex sitting beside replica European arches on Diamond Island.",
+          gradient: "linear-gradient(135deg, #1E1B4B 0%, #06B6D4 55%, #F59E0B 100%)",
+          story: "Phnom Penh's wildest night-skyline detour! Spot the giant glowing ship facade, illuminated fountains, and rainbow-lit bridges leading onto Diamond Island.",
+          riddle: "Look at the massive glowing entertainment complex across the park. What giant nautical vessel is its annex shaped like?",
+          options: ["A giant illuminated ship/boat", "A yellow submarine", "A pirate galleon"],
+          answer: 0,
+          photoPrompt: "Surreal neon skyline shot in front of the glowing boat building & fountains!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=NagaWorld+Phnom+Penh"
+        },
+        {
+          id: "n7",
+          num: 7,
+          short: "Alley 240½",
+          title: "Street 240½ Fairy-Light Lantern Passage",
+          area: "Chaktomuk · Behind Royal Palace",
+          lat: 11.5608,
+          lng: 104.9301,
+          coords: "11.5608° N, 104.9301° E",
+          distance: "900m northwest",
+          fare: "4,000 KHR (~$1.00)",
+          scooterTip: "Pedestrians only inside 240½—park outside on St. 240 or St. 19 corner and walk through the lantern canopy.",
+          khmer: "ផ្លូវលេខ ២៤០ កន្លះ",
+          phonetic: "Plov Lek 240 Kanlah",
+          badge: "ALLEY 240½",
+          fact: "Named '240 and a Half' because it squeezes right between Streets 240 and 244 behind the Royal Palace compound.",
+          gradient: "linear-gradient(135deg, #064E3B 0%, #0D9488 55%, #FBBF24 100%)",
+          story: "Cut through this hidden jungle-vine passageway glowing with warm hanging lanterns—a great atmospheric breather on your way toward the riverfront pubs.",
+          riddle: "Look up as you walk down Alley 240½. What hangs overhead lighting the narrow brick walkway?",
+          options: ["Strings of warm glowing lanterns & vines", "Neon traffic lights", "Giant disco balls"],
+          answer: 0,
+          photoPrompt: "Aesthetic crew shot right under the glowing fairy-light canopy.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Street+240+1%2F2+Phnom+Penh"
+        },
+        {
+          id: "n8",
+          num: 8,
+          short: "The Dubliner",
+          title: "The Dubliner Irish Pub (Riverside Pint)",
+          area: "Street 130 · Near Sisowath Quay",
+          lat: 11.5689,
+          lng: 104.9286,
+          coords: "11.5689° N, 104.9286° E",
+          distance: "950m north",
+          fare: "4,500 KHR (~$1.15)",
+          scooterTip: "Park right out front on Street 130 where the pub security guard keeps an eye on bikes.",
+          khmer: "ដឹ ដាប់ប្ល៊ីនណឺ ផ្លូវ ១៣០",
+          phonetic: "The Dubliner, Plov 130",
+          badge: "THE DUBLINER",
+          fact: "Located just steps off the riverfront on Street 130, The Dubliner is Phnom Penh's classic proper British/Irish pub stop for live sports, pool, and hearty pub grub.",
+          gradient: "linear-gradient(135deg, #065F46 0%, #047857 55%, #F59E0B 100%)",
+          story: "Every proper British-style pub crawl needs an Irish pub anchor! Duck into The Dubliner on Street 130 for a proper pint, a quick game of pool, or air-con cooldown.",
+          riddle: "Step inside The Dubliner on Street 130. What classic pub game table sits ready for a challenger?",
+          options: ["A pool table", "An ice hockey rink", "A bowling alley"],
+          answer: 0,
+          photoPrompt: "Proper pub pint cheers at The Dubliner!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=The+Dubliner+Irish+Pub+Phnom+Penh"
+        },
+        {
+          id: "n9",
+          num: 9,
+          short: "Night Market",
+          title: "Phsar Reatrey Riverside Night Market",
+          area: "Sisowath Quay · St. 108",
+          lat: 11.5734,
+          lng: 104.9278,
+          coords: "11.5734° N, 104.9278° E",
+          distance: "500m north",
+          fare: "Walkable ($0)",
+          scooterTip: "Use the official attended moto lot on St. 108 right beside the market entrance (1,000–2,000៛) & keep your stub.",
+          khmer: "ផ្សាររាត្រី មាត់ទន្លេ",
+          phonetic: "Phsar Reatrey, Moat Tonle",
+          badge: "NIGHT MARKET",
+          fact: "Open nightly from around 5 PM to 11 PM, the river-end food court serves grilled squid, stuffed frogs, Khmer noodles, and fruit shakes for $1–$2.",
+          gradient: "linear-gradient(135deg, #0F172A 0%, #E11D48 55%, #F59E0B 100%)",
+          story: "Line your stomach mid-crawl! Walk past the clothing stalls to the river-end food court, kick off your shoes, and feast cross-legged on woven straw mats.",
+          riddle: "Walk to the river-end food court of the Night Market. What do diners sit on under the string lights?",
+          options: ["Woven bamboo/straw floor mats", "Velvet booths", "Wooden picnic benches"],
+          answer: 0,
+          photoPrompt: "Feast shot sitting cross-legged on the bamboo mats with street BBQ.",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Phnom+Penh+Night+Market"
+        },
+        {
+          id: "n10",
+          num: 10,
+          short: "Walking Street",
+          title: "Sisowath Walking Street (Fri–Sun Special)",
+          area: "Sisowath Quay · Riverfront",
+          lat: 11.5665,
+          lng: 104.9315,
+          coords: "11.5665° N, 104.9315° E",
+          distance: "850m south",
+          fare: "Walkable ($0)",
+          scooterTip: "Heads up! On Fri–Sun nights (6 PM–11 PM) Sisowath Quay closes to traffic—park on a side street (St. 136 or St. 144) and stroll on foot.",
+          khmer: "ផ្លូវថ្មើរជើង មាត់ទន្លេ",
+          phonetic: "Plov Thmaeur Choeung, Moat Tonle",
+          badge: "WALKING STREET",
+          fact: "Only active Friday, Saturday & Sunday evenings! On Mon–Thu nights, enjoy the breezy riverside promenade right alongside.",
+          gradient: "linear-gradient(135deg, #0284C7 0%, #EC4899 55%, #F59E0B 100%)",
+          story: "Hit the riverfront promenade! On Fri–Sun nights it transforms into a traffic-free Walking Street festival with pop-up stalls and street performers.",
+          riddle: "Check today's day of the week! Which three nights does Sisowath Quay officially become the traffic-free Walking Street?",
+          options: ["Friday, Saturday & Sunday nights", "Monday & Tuesday mornings", "Wednesdays only"],
+          answer: 0,
+          photoPrompt: "Riverfront lights selfie along Sisowath Quay!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Sisowath+Quay+Walking+Street+Phnom+Penh"
+        },
+        {
+          id: "n11",
+          num: 11,
+          short: "St. 172 Strip",
+          title: "Street 172 Backpacker Bar & $0.50 Draft Strip",
+          area: "Street 172 · Daun Penh",
+          lat: 11.5653,
+          lng: 104.9288,
+          coords: "11.5653° N, 104.9288° E",
+          distance: "300m west",
+          fare: "Walkable ($0)",
+          scooterTip: "Super lively backpacker street right off the river—park near St. 13 corner and grab one last $0.50–$0.75 draft beer.",
+          khmer: "ផ្លូវលេខ ១៧២",
+          phonetic: "Plov Lek 172",
+          badge: "ST. 172 STRIP",
+          fact: "Street 172 is legendary among Southeast Asia backpackers for 50-cent draft beers, pool tables, and sidewalk tables buzzing every night of the week.",
+          gradient: "linear-gradient(135deg, #E11D48 0%, #7C3AED 55%, #06B6D4 100%)",
+          story: "Turn off the riverfront straight onto Street 172—especially essential on Mon–Thu nights when Walking Street is closed, and buzzing every night with $0.50–$0.75 drafts.",
+          riddle: "Walk down Street 172 from the river toward St. 13. What famous backpacker bargain is advertised on almost every chalkboard sign?",
+          options: ["$0.50–$0.75 Draft Beers", "$25 Champagne Bottles", "Free Helicopters"],
+          answer: 0,
+          photoPrompt: "Chalkboard beer-deal selfie on Street 172!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Street+172+Phnom+Penh"
+        },
+        {
+          id: "n12",
+          num: 12,
+          short: "Mad Monkey Finale",
+          title: "Mad Monkey Finale & Late-Night Noodles",
+          area: "Street 242 · Back at Base",
+          lat: 11.5579,
+          lng: 104.9255,
+          coords: "11.5579° N, 104.9255° E",
+          distance: "1.1 km southwest · Loop Complete!",
+          fare: "4,500 KHR (~$1.15)",
+          scooterTip: "Safe ride back to St. 242—park up for the night and grab a $1.50 Kuy Teav noodle bowl on the corner!",
+          khmer: "ម៉ាដ ម៉ាន់ឃី ផ្លូវ ២៤២",
+          phonetic: "Mad Monkey, Plov 242",
+          badge: "NIGHT OWL FINISHER",
+          fact: "12 stops conquered! From Bassac Lane speakeasies and NagaWorld's neon ship to The Dubliner, Street 172, and the Mekong riverfront—and you made it back to base.",
+          gradient: "linear-gradient(135deg, #0F172A 0%, #0D9488 50%, #FB7185 100%)",
+          story: "Return to Mad Monkey on Street 242! Generate your 9:16 GPS Story Postcard, post it to the Facebook group with #RockinTukTukTrips, and claim bragging rights.",
+          riddle: "Final Check: Claim your 12-Stop Night Pub Crawl Finisher badge and generate your shareable 9:16 GPS Postcard!",
+          options: ["Claim Night Crawl Finisher", "Ordering one last round"],
+          answer: 0,
+          photoPrompt: "Final 'After Photo' victory shot back at Mad Monkey!",
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mad+Monkey+Hostel+Phnom+Penh"
+        }
+      ]
+    };
+
+    // App State
+    let gateSelectedRide = 'scooter';
+    let currentTab = 'quest';
+    let currentMode = 'night';
+    let rideMode = 'scooter';
+    let mapVisible = true;
+    let activeIndex = { day: 0, night: 0 };
+    let completed = { day: new Set(), night: new Set() };
+    let capturedPhotos = [];
+    let stopPhotos = {};
+    let activeSingleStopCard = null;
+
+    // Leaflet Map & Real-Time GPS Distance Tracker State
+    let questMap = null;
+    let routeLayerGroup = null;
+    let userGpsMarker = null;
+    let userCoords = null;
+    let gpsWatchId = null;
+    let totalTrackedKm = 0;
+    let lastTrackedPos = null;
+
+    // ---------------------------------------------------------
+    // 1. GATE, VEHICLE MODE & TAB SWITCHING
+    // ---------------------------------------------------------
+    function selectGateRide(mode) {
+      gateSelectedRide = mode;
+      const btnS = document.getElementById('gate-ride-scooter');
+      const btnT = document.getElementById('gate-ride-tuktuk');
+      if (mode === 'scooter') {
+        btnS.className = "bg-teal-500 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition";
+        btnT.className = "bg-white/10 text-white hover:bg-white/20 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition";
+      } else {
+        btnT.className = "bg-teal-500 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition";
+        btnS.className = "bg-white/10 text-white hover:bg-white/20 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition";
+      }
+    }
+
+    function handleManualUnlock() {
+      const code = document.getElementById('passcode-input').value.trim().toUpperCase();
+      if (!code) {
+        showToast("Enter MONKEY or tap Launch Night / Day Quest");
+        return;
+      }
+      unlockApp(code, 'night', gateSelectedRide);
+    }
+
+    function unlockApp(code, startTrail = 'night', startRide = 'scooter') {
+      const allowed = ['MONKEY', 'MADMONKEY', 'PHNOMPENH', 'TUKTUK', 'ROCKIN', 'ONEDERZ', 'DEMO', 'SCOOTER'];
+      if (!allowed.includes(code)) {
+        showToast("Tip: Use code MONKEY for live testing");
+        return;
+      }
+      document.getElementById('active-code-badge').textContent = code;
+      document.getElementById('gate-screen').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+      document.getElementById('app-workspace').classList.add('flex');
+
+      setRideMode(startRide, false);
+      setTrailMode(startTrail, false);
+      initLiveMap();
+      startGpsTracking();
+      renderQuest();
+      showToast(`${startTrail === 'night' ? 'Night Pub Crawl' : 'Day City Tour'} (${startRide === 'scooter' ? 'Scooter' : 'Tuk-Tuk'}) live!`);
+    }
+
+    function lockApp() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      document.body.classList.remove('mode-night');
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('flex');
+      document.getElementById('gate-screen').classList.remove('hidden');
+    }
+
+    function setRideMode(mode, shouldRender = true) {
+      rideMode = mode;
+      const btnScooter = document.getElementById('btn-ride-scooter');
+      const btnTuktuk = document.getElementById('btn-ride-tuktuk');
+      const navIcon = document.getElementById('nav-quest-icon');
+      const navLabel = document.getElementById('nav-quest-label');
+
+      if (mode === 'scooter') {
+        btnScooter.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-teal-600 text-white shadow-sm";
+        btnTuktuk.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub";
+        navIcon.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>`;
+        navLabel.textContent = "Scooter";
+      } else {
+        btnTuktuk.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-teal-600 text-white shadow-sm";
+        btnScooter.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub";
+        navIcon.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 17h14v-6a5 5 0 0 0-5-5H8a3 3 0 0 0-3 3v8Z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>`;
+        navLabel.textContent = "Tuk-Tuk";
+      }
+      if (shouldRender) renderQuest();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['quest', 'tuktuk', 'postcard', 'hacks'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          if (t === 'quest') {
+            view.classList.add('flex');
+            setTimeout(() => { if (questMap) questMap.invalidateSize(); }, 80);
+          }
+          nav.classList.remove('text-sub', 'font-semibold');
+          nav.classList.add('text-teal-600', 'font-bold');
+        } else {
+          view.classList.add('hidden');
+          view.classList.remove('flex');
+          nav.classList.add('text-sub', 'font-semibold');
+          nav.classList.remove('text-teal-600', 'font-bold');
+        }
+      });
+
+      if (tab === 'postcard') {
+        if (capturedPhotos.length === 0) loadDemoPhotos(false);
+        renderPostcard();
+        renderConquerorStampGrid();
+      }
+    }
+
+    function setTrailMode(mode, shouldRender = true) {
+      currentMode = mode;
+      const btnDay = document.getElementById('btn-mode-day');
+      const btnNight = document.getElementById('btn-mode-night');
+
+      if (mode === 'night') {
+        document.body.classList.add('mode-night');
+        btnNight.className = "py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-slate-800 text-white shadow-sm";
+        btnDay.className = "py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub";
+      } else {
+        document.body.classList.remove('mode-night');
+        btnDay.className = "py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer bg-white text-slate-900 shadow-sm";
+        btnNight.className = "py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer text-sub";
+      }
+      if (shouldRender) renderQuest();
+    }
+
+    function toggleLiveMap() {
+      mapVisible = !mapVisible;
+      const wrapper = document.getElementById('live-map-wrapper');
+      const btn = document.getElementById('btn-toggle-map');
+      if (mapVisible) {
+        wrapper.classList.remove('hidden');
+        btn.querySelector('span').textContent = 'Map ON';
+        setTimeout(() => { if (questMap) questMap.invalidateSize(); }, 80);
+      } else {
+        wrapper.classList.add('hidden');
+        btn.querySelector('span').textContent = 'Map OFF';
+      }
+    }
+
+    function initLiveMap() {
+      if (questMap) {
+        setTimeout(() => questMap.invalidateSize(), 100);
+        return;
+      }
+      if (typeof L === 'undefined') return;
+      const startStop = QUEST_ROUTES[currentMode][0];
+      questMap = L.map('live-quest-map', { zoomControl: false }).setView([startStop.lat, startStop.lng], 15);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(questMap);
+      routeLayerGroup = L.layerGroup().addTo(questMap);
+      setTimeout(() => questMap.invalidateSize(), 120);
+    }
+
+    function startGpsTracking() {
+      if (!navigator.geolocation) {
+        document.getElementById('gps-status-text').textContent = 'GPS unavailable on browser';
+        return;
+      }
+      if (gpsWatchId !== null) return;
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (lastTrackedPos) {
+            const delta = calcDistanceKm(lastTrackedPos.lat, lastTrackedPos.lng, lat, lng);
+            if (delta > 0.005 && delta < 2) {
+              totalTrackedKm += delta;
+              document.getElementById('gps-km-header').textContent = `${totalTrackedKm.toFixed(1)} km tracked`;
+            }
+          }
+          lastTrackedPos = { lat, lng };
+          userCoords = { lat, lng };
+          updateUserGpsMarker();
+          updateGpsDistanceBanner();
+        },
+        () => {
+          document.getElementById('gps-status-text').textContent = 'Route preview active (enable location for live dot)';
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updateGpsDistanceBanner() {
+      const stops = QUEST_ROUTES[currentMode];
+      const stop = stops[activeIndex[currentMode]];
+      const statusEl = document.getElementById('gps-status-text');
+      if (!statusEl || !stop) return;
+      if (userCoords) {
+        const km = calcDistanceKm(userCoords.lat, userCoords.lng, stop.lat, stop.lng);
+        const distLabel = km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)} km`;
+        statusEl.textContent = `${distLabel} to Stop 0${stop.num} (${stop.short})`;
+      } else {
+        statusEl.textContent = `Stop 0${stop.num}: ${stop.short} · ${stop.distance}`;
+      }
+    }
+
+    function updateUserGpsMarker() {
+      if (!questMap || !userCoords) return;
+      const icon = L.divIcon({ className: 'user-gps-pulse', iconSize: [16, 16], iconAnchor: [8, 8] });
+      if (!userGpsMarker) {
+        userGpsMarker = L.marker([userCoords.lat, userCoords.lng], { icon }).addTo(questMap);
+      } else {
+        userGpsMarker.setLatLng([userCoords.lat, userCoords.lng]);
+      }
+    }
+
+    function recenterLiveMap() {
+      if (!questMap) return;
+      const stop = QUEST_ROUTES[currentMode][activeIndex[currentMode]];
+      if (userCoords && stop) {
+        const bounds = L.latLngBounds([[userCoords.lat, userCoords.lng], [stop.lat, stop.lng]]);
+        questMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+      } else if (stop) {
+        questMap.setView([stop.lat, stop.lng], 15);
+      }
+    }
+
+    function updateLiveMapMarkers() {
+      if (!questMap || !routeLayerGroup) return;
+      routeLayerGroup.clearLayers();
+      const stops = QUEST_ROUTES[currentMode];
+      const activeIdx = activeIndex[currentMode];
+      const latLngs = [];
+
+      stops.forEach((s, i) => {
+        latLngs.push([s.lat, s.lng]);
+        const isCurrent = i === activeIdx;
+        const isDone = completed[currentMode].has(s.id);
+        const bg = isCurrent ? '#F43F5E' : (isDone ? '#10B981' : '#0D9488');
+        const size = isCurrent ? 30 : 24;
+
+        const pinIcon = L.divIcon({
+          className: '',
+          html: `<div style="width:${size}px;height:${size}px;background:${bg};color:#fff;border:2.5px solid #fff;border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,0.28);">${isDone ? '✓' : s.num}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+
+        const marker = L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(routeLayerGroup);
+        marker.on('click', () => selectStop(i));
+      });
+
+      // Dashed Route Line Connecting All Stops
+      L.polyline(latLngs, {
+        color: currentMode === 'night' ? '#FB7185' : '#0D9488',
+        weight: 3.5,
+        opacity: 0.75,
+        dashArray: '6, 8'
+      }).addTo(routeLayerGroup);
+
+      // Direct Cyan Line from Live Scooter GPS to Current Stop
+      const currentStop = stops[activeIdx];
+      if (userCoords && currentStop) {
+        L.polyline([[userCoords.lat, userCoords.lng], [currentStop.lat, currentStop.lng]], {
+          color: '#06B6D4',
+          weight: 4,
+          opacity: 0.9
+        }).addTo(routeLayerGroup);
+      }
+
+      if (currentStop) {
+        questMap.panTo([currentStop.lat, currentStop.lng], { animate: true });
+      }
+      updateGpsDistanceBanner();
+    }
+
+    function updateProgressRing() {
+      const total = QUEST_ROUTES[currentMode].length;
+      const done = completed[currentMode].size;
+      const pct = Math.round((done / total) * 100);
+      const circumference = 87.96;
+      const offset = circumference - (pct / 100) * circumference;
+
+      document.getElementById('ring-label-count').textContent = `${done} / ${total}`;
+      document.getElementById('ring-percent').textContent = `${pct}%`;
+      document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
+    }
+
+    function selectStop(idx) {
+      activeIndex[currentMode] = idx;
+      renderQuest();
+    }
+
+    // ---------------------------------------------------------
+    // 3. FOCUSED STOP CARD RENDERER
+    // ---------------------------------------------------------
+    function renderQuest() {
+      updateProgressRing();
+      updateLiveMapMarkers();
+      const stops = QUEST_ROUTES[currentMode];
+      const idx = activeIndex[currentMode];
+      const stop = stops[idx];
+      const isDone = completed[currentMode].has(stop.id);
+
+      // Stepper Pills (1–12)
+      const stepper = document.getElementById('stepper-pills');
+      stepper.innerHTML = stops.map((s, i) => {
+        const active = i === idx;
+        const done = completed[currentMode].has(s.id);
+        let style = "ui-card text-sub";
+        if (active) {
+          style = "bg-teal-600 text-white border-transparent shadow-md shadow-teal-600/20";
+        } else if (done) {
+          style = "bg-emerald-500/15 text-emerald-600 border-emerald-500/30";
+        }
+        return `
+          <button onclick="selectStop(${i})" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${style}">
+            <span class="font-mono text-[10px]">${done ? '✓' : '0' + s.num}</span>
+            <span>${s.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Focused Stop Card
+      const container = document.getElementById('focused-stop-container');
+      container.innerHTML = `
+        <!-- Atmospheric Hero Banner -->
+        <div class="rounded-3xl p-5 text-white relative overflow-hidden shadow-lg" style="background: ${stop.gradient};">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-md">
+              Stop 0${stop.num} of ${stops.length} · ${stop.distance}
+            </span>
+            <span class="font-mono text-[10px] font-semibold bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full">
+              ${stop.fare}
+            </span>
+          </div>
+
+          <h2 class="text-xl font-extrabold tracking-tight leading-snug mb-1">${stop.title}</h2>
+          <p class="text-xs text-white/85 font-medium mb-4">${stop.area} · ${stop.coords}</p>
+
+          <!-- Action Pills: Scooter Parking / Show Driver & Google Maps -->
+          <div class="grid grid-cols-2 gap-2">
+            ${rideMode === 'scooter' ? `
+              <button onclick="openDriverModal('${stop.id}')" class="bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>
+                <span>Khmer / Sign Card</span>
+              </button>
+            ` : `
+              <button onclick="openDriverModal('${stop.id}')" class="bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h10M7 10h6"/></svg>
+                <span>Show Driver</span>
+              </button>
+            `}
+            <a href="${stop.mapsUrl}" target="_blank" rel="noopener noreferrer" class="bg-black/25 hover:bg-black/35 backdrop-blur-md border border-white/20 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              <span>Turn-by-Turn</span>
+            </a>
+          </div>
+        </div>
+
+        ${rideMode === 'scooter' ? `
+          <!-- Scooter Parking & Street Intel Callout -->
+          <div class="ui-card rounded-2xl p-3.5 flex items-start gap-2.5 border-l-4 border-l-teal-500">
+            <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h2l2 5h-5l-2-3H7v4h11"/></svg>
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase text-teal-600 block">Scooter Parking & Traffic Tip</span>
+              <p class="text-xs text-sub leading-snug mt-0.5">${stop.scooterTip}</p>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Local Intel, Did You Know Fact & Observation Challenge Card -->
+        <div class="ui-card rounded-3xl p-4 space-y-3.5">
+          <p class="text-xs text-sub leading-relaxed">${stop.story}</p>
+
+          <div class="ui-subtle rounded-2xl p-3 border ui-border">
+            <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-teal-600 block mb-0.5">Local Fact</span>
+            <p class="text-[11px] font-medium leading-snug">${stop.fact}</p>
+          </div>
+
+          <div class="border-t ui-border pt-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-600">
+                Verification Challenge
+              </span>
+              ${isDone
+                ? `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600">✓ UNLOCKED</span>`
+                : `<button onclick="completeStop('${stop.id}')" class="font-mono text-[10px] font-semibold text-sub underline cursor-pointer">Quick Unlock</button>`
+              }
+            </div>
+
+            <p class="text-xs font-bold leading-snug">${stop.riddle}</p>
+
+            <div class="space-y-2">
+              ${stop.options.map((opt, oIdx) => {
+                const isCorrect = oIdx === stop.answer;
+                let btnStyle = "ui-subtle hover:border-teal-500 border border-transparent";
+                if (isDone && isCorrect) {
+                  btnStyle = "bg-emerald-500 text-white font-bold shadow-sm";
+                }
+                return `
+                  <button onclick="checkAnswer('${stop.id}', ${oIdx})" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between cursor-pointer ${btnStyle}">
+                    <span>${opt}</span>
+                    ${isDone && isCorrect ? '<span class="font-mono text-xs">✓</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${isDone ? `
+              <button onclick="openSingleStopPostcard('${stop.id}')" class="w-full bg-gradient-to-r from-teal-600 to-cyan-500 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                <span>View Unlocked Stop Postcard Stamp</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Proof-of-Life Photo Capture Card -->
+        <div class="ui-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-500">
+              Proof-of-Life Story Shot
+            </span>
+            <span class="font-mono text-[10px] font-bold ${stopPhotos[stop.id] ? 'text-emerald-600' : 'text-sub'}">
+              ${stopPhotos[stop.id] ? '✓ Selfie Attached to Stop' : `${capturedPhotos.length} / 3 Ready`}
+            </span>
+          </div>
+          <p class="text-xs text-sub">${stop.photoPrompt}</p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="bg-slate-900 text-white hover:bg-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold text-center cursor-pointer transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Snap / Upload</span>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleStopPhoto(event, '${stop.badge}', '${stop.id}')" />
+            </label>
+            <button onclick="useDemoShot('${stop.id}', '${stop.badge}')" class="ui-subtle border ui-border hover:border-teal-500 py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer">
+              Use Demo Shot
+            </button>
+          </div>
+        </div>
+
+        <!-- Prev / Next Stop Controls -->
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="selectStop(${Math.max(0, idx - 1)})" ${idx === 0 ? 'disabled' : ''} class="ui-card px-4 py-2.5 rounded-xl text-xs font-bold disabled:opacity-35 cursor-pointer">
+            ← Prev Stop
+          </button>
+          ${idx < stops.length - 1 ? `
+            <button onclick="selectStop(${idx + 1})" class="bg-teal-600 hover:bg-teal-500 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-md shadow-teal-600/20 cursor-pointer">
+              Next Stop (0${stops[idx + 1].num}) →
+            </button>
+          ` : `
+            <button onclick="switchTab('postcard')" class="bg-gradient-to-r from-rose-500 to-amber-500 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-md cursor-pointer">
+              Build Story Postcard →
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function checkAnswer(stopId, chosen) {
+      const stop = QUEST_ROUTES[currentMode].find(s => s.id === stopId);
+      if (!stop) return;
+      if (chosen === stop.answer) {
+        completeStop(stopId);
+      } else {
+        showToast("Not quite — check the local intel above & try again!");
+      }
+    }
+
+    function completeStop(stopId) {
+      const stop = QUEST_ROUTES[currentMode].find(s => s.id === stopId);
+      if (!stop) return;
+      completed[currentMode].add(stopId);
+      renderQuest();
+      openSingleStopPostcard(stopId);
+    }
+
+    // ---------------------------------------------------------
+    // 4. CONQUEROR-STYLE SINGLE STOP POSTCARD & SOCIAL HELPERS
+    // ---------------------------------------------------------
+    function openSingleStopPostcard(stopId) {
+      const allStops = [...QUEST_ROUTES.day, ...QUEST_ROUTES.night];
+      const stop = allStops.find(s => s.id === stopId);
+      if (!stop) return;
+      activeSingleStopCard = stop;
+
+      const canvas = document.getElementById('single-stop-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 900;
+      const H = 1200;
+      canvas.width = W;
+      canvas.height = H;
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0F172A');
+      bg.addColorStop(0.55, '#115E59');
+      bg.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.beginPath();
+      ctx.arc(780, 180, 210, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#06B6D4';
+      roundRect(ctx, 64, 64, 430, 52, 26);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('ROCKIN\' TUK-TUK TRIPS · KH', 92, 97);
+
+      ctx.save();
+      ctx.translate(715, 230);
+      ctx.rotate(-0.18);
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 96, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#34D399';
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VERIFIED', 0, -8);
+      ctx.fillText(`STOP 0${stop.num}`, 0, 22);
+      ctx.restore();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#99F6E4';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText(stop.badge, 64, 215);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(ctx, stop.title, 64, 285, 520, 64);
+
+      const heroPhoto = stopPhotos[stop.id] || generateVibrantDemoCard(stop.badge, stop.coords, ['#0D9488', '#06B6D4', '#F43F5E']);
+      drawRoundedPhoto(ctx, heroPhoto, 64, 445, W - 128, 430, 32, 'rgba(255,255,255,0.25)');
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+      roundRect(ctx, 64, 910, W - 128, 175, 28);
+      ctx.fill();
+      ctx.fillStyle = '#2DD4BF';
+      ctx.font = '700 19px "JetBrains Mono", monospace';
+      ctx.fillText('PHNOM PENH DISCOVERY FACT', 96, 955);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(ctx, stop.fact, 96, 998, W - 192, 34);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('#ROCKINTUKTUKTRIPS · MAD MONKEY PHNOM PENH LOOP', W / 2, 1142);
+
+      document.getElementById('social-launch-strip').classList.add('hidden');
+      document.getElementById('stop-postcard-modal').classList.remove('hidden');
+    }
+
+    function closeStopPostcardModal() {
+      document.getElementById('stop-postcard-modal').classList.add('hidden');
+    }
+
+    function handleSingleStopModalPhoto(event) {
+      const file = event.target.files[0];
+      if (!file || !activeSingleStopCard) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          stopPhotos[activeSingleStopCard.id] = img;
+          addPhotoToRoll(img, activeSingleStopCard.badge);
+          openSingleStopPostcard(activeSingleStopCard.id);
+          renderQuest();
+          showToast("Selfie added to your Stop Postcard!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadSingleStopCard() {
+      const canvas = document.getElementById('single-stop-canvas');
+      const a = document.createElement('a');
+      a.download = `Rockin-TukTuk-${activeSingleStopCard?.id || 'Stop'}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast("Saved Stop Postcard PNG!");
+    }
+
+    async function shareSingleStopCard() {
+      const canvas = document.getElementById('single-stop-canvas');
+      copySocialHashtags();
+      document.getElementById('social-launch-strip').classList.remove('hidden');
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'Rockin-TukTuk-Stop.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: activeSingleStopCard?.title || 'Rockin Tuk-Tuk Trips',
+              text: `Unlocked ${activeSingleStopCard?.title} in Phnom Penh! #RockinTukTukTrips`,
+              files: [file]
+            });
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+        downloadSingleStopCard();
+        showToast("Saved PNG & copied caption — pick IG, TikTok, or FB below!");
+      }, 'image/png');
+    }
+
+    function renderConquerorStampGrid() {
+      const stops = QUEST_ROUTES[currentMode];
+      const unlockedSet = completed[currentMode];
+      document.getElementById('stamp-progress-label').textContent = `${unlockedSet.size} / ${stops.length} Unlocked`;
+
+      const grid = document.getElementById('conqueror-stamp-grid');
+      grid.innerHTML = stops.map(s => {
+        const isUnlocked = unlockedSet.has(s.id);
+        return `
+          <button onclick="${isUnlocked ? `openSingleStopPostcard('${s.id}')` : `selectStop(${s.num - 1}); switchTab('quest');`}" class="p-3 rounded-2xl border text-left transition cursor-pointer ${isUnlocked ? 'bg-teal-600/10 border-teal-500/40' : 'ui-subtle ui-border opacity-65'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold ${isUnlocked ? 'text-teal-600' : 'text-sub'}">0${s.num}</span>
+              <span class="font-mono text-[10px] font-bold ${isUnlocked ? 'text-emerald-600' : 'text-sub'}">${isUnlocked ? '✓ VIEW' : 'LOCKED'}</span>
+            </div>
+            <span class="text-xs font-extrabold block truncate">${s.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function copySocialHashtags() {
+      const stopsDone = completed[currentMode].size;
+      const totalStops = QUEST_ROUTES[currentMode].length;
+      const distStr = totalTrackedKm > 0.1 ? `${totalTrackedKm.toFixed(1)} km` : (currentMode === 'night' ? '5.4 km' : '11.2 km');
+      const text = `Just conquered ${stopsDone}/${totalStops} stops (${distStr} by ${rideMode === 'scooter' ? 'Scooter' : 'Tuk-Tuk'}) on the Phnom Penh ${currentMode === 'night' ? 'Night Pub Crawl & Sights' : 'Day City Explorer'} starting from Mad Monkey! #RockinTukTukTrips #PhnomPenh #MadMonkeyPhnomPenh #CambodiaBackpacking`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast("Copied caption & #RockinTukTukTrips tags!");
+    }
+
+    // ---------------------------------------------------------
+    // 5. MODALS (KHMER DRIVER CARD & FAMILY TUK-TUK BOOKING)
+    // ---------------------------------------------------------
+    function openDriverModal(stopId) {
+      const stop = QUEST_ROUTES[currentMode].find(s => s.id === stopId);
+      if (!stop) return;
+      document.getElementById('modal-khmer').textContent = stop.khmer;
+      document.getElementById('modal-phonetic').textContent = `"${stop.phonetic}"`;
+      document.getElementById('modal-english').textContent = stop.title;
+      document.getElementById('modal-fare').textContent = stop.fare;
+      document.getElementById('modal-map-btn').href = stop.mapsUrl;
+      document.getElementById('driver-modal').classList.remove('hidden');
+    }
+
+    function closeDriverModal() {
+      document.getElementById('driver-modal').classList.add('hidden');
+    }
+
+    function openBookingModal(platform) {
+      document.getElementById('booking-platform-badge').textContent = `${platform} Dispatch`;
+      document.getElementById('booking-modal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    }
+
+    function copyBookingMsg() {
+      const text = document.getElementById('booking-msg-text').textContent.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast("Booking text copied to clipboard!");
+    }
+
+    // ---------------------------------------------------------
+    // 6. PHOTO CAPTURE & DEMO SHOT SYNTHESIZER
+    // ---------------------------------------------------------
+    function handleStopPhoto(event, label, stopId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          if (stopId) stopPhotos[stopId] = img;
+          addPhotoToRoll(img, label);
+          renderQuest();
+          showToast(`Selfie locked into "${label}" postcard!`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStudioPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          addPhotoToRoll(img, "PHNOM PENH");
+          renderPostcard();
+          showToast("Photo added to your 9:16 postcard!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addPhotoToRoll(img, label) {
+      capturedPhotos.unshift({ img, label });
+      if (capturedPhotos.length > 3) capturedPhotos.pop();
+    }
+
+    function generateVibrantDemoCard(title, sub, colors) {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 480;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 600, 480);
+      grad.addColorStop(0, colors[0]);
+      grad.addColorStop(0.55, colors[1]);
+      grad.addColorStop(1, colors[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 480);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.arc(470, 110, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.22)';
+      ctx.beginPath();
+      ctx.arc(130, 360, 120, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+      roundRect(ctx, 32, 32, 330, 74, 18);
+      ctx.fill();
+
+      ctx.fillStyle = '#2DD4BF';
+      ctx.font = '700 14px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED CHECK-IN · KH', 52, 60);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(title, 52, 88);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 15px "JetBrains Mono", monospace';
+      ctx.fillText(sub, 36, 442);
+
+      return c;
+    }
+
+    function useDemoShot(stopId, badge) {
+      const paletteMap = {
+        d1: ['#0D9488', '#0284C7', '#F43F5E'],
+        d2: ['#059669', '#0D9488', '#06B6D4'],
+        d3: ['#0284C7', '#06B6D4', '#0F172A'],
+        d4: ['#D97706', '#F43F5E', '#0D9488'],
+        d5: ['#0D9488', '#10B981', '#F59E0B'],
+        d6: ['#F43F5E', '#EC4899', '#06B6D4'],
+        n1: ['#1E1B4B', '#B45309', '#F43F5E'],
+        n2: ['#0F172A', '#E11D48', '#F59E0B'],
+        n3: ['#090D16', '#06B6D4', '#EC4899'],
+        n4: ['#064E3B', '#0D9488', '#FBBF24'],
+        n5: ['#311042', '#F43F5E', '#06B6D4'],
+        n6: ['#0F172A', '#0D9488', '#FB7185']
+      };
+      const cols = paletteMap[stopId] || ['#0D9488', '#06B6D4', '#0F172A'];
+      const demoCanvas = generateVibrantDemoCard(badge, '11.5564° N · PHNOM PENH', cols);
+      stopPhotos[stopId] = demoCanvas;
+      addPhotoToRoll(demoCanvas, badge);
+      renderQuest();
+      showToast(`Demo shot added for ${badge}!`);
+    }
+
+    function loadDemoPhotos(notify) {
+      capturedPhotos = [
+        { img: generateVibrantDemoCard('MAD MONKEY', 'ST. 242 KICKOFF · PHNOM PENH', ['#0284C7', '#06B6D4', '#0F172A']), label: 'MAD MONKEY' },
+        { img: generateVibrantDemoCard('ST. 93 MURALS', 'BOEUNG KAK RAILWAY ART', ['#0D9488', '#0284C7', '#F43F5E']), label: 'ST. 93 MURALS' },
+        { img: generateVibrantDemoCard('BASSAC LANE', 'HIDDEN SPEAKEASY MAZE', ['#311042', '#F43F5E', '#06B6D4']), label: 'BASSAC LANE' }
+      ];
+      renderPostcard();
+      if (notify) showToast("Demo shots loaded");
+    }
+
+    // ---------------------------------------------------------
+    // 7. SPOTIFY-WRAPPED / POLARSTEPS 9:16 STORY POSTCARD
+    // ---------------------------------------------------------
+    function renderPostcard() {
+      const canvas = document.getElementById('postcard-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1920;
+      canvas.width = W;
+      canvas.height = H;
+
+      const theme = document.getElementById('pc-theme').value;
+      const author = document.getElementById('pc-author').value.trim() || 'Backpackers';
+      const caption = document.getElementById('pc-caption').value.trim() || 'Exploring Phnom Penh!';
+
+      const themes = {
+        wrapped: {
+          bg1: '#0F172A', bg2: '#115E59', bg3: '#090D16',
+          card: 'rgba(255, 255, 255, 0.10)', border: 'rgba(255, 255, 255, 0.18)',
+          text: '#FFFFFF', sub: '#99F6E4', pillBg: '#06B6D4', pillText: '#0F172A', accent: '#2DD4BF'
+        },
+        polarsteps: {
+          bg1: '#F8FAFC', bg2: '#E0F2FE', bg3: '#F1F5F9',
+          card: '#FFFFFF', border: '#CBD5E1',
+          text: '#0F172A', sub: '#475569', pillBg: '#0D9488', pillText: '#FFFFFF', accent: '#F43F5E'
+        },
+        sunset: {
+          bg1: '#1E1B4B', bg2: '#881337', bg3: '#0F172A',
+          card: 'rgba(255, 255, 255, 0.11)', border: 'rgba(251, 113, 133, 0.30)',
+          text: '#FFFFFF', sub: '#FECDD3', pillBg: '#FB7185', pillText: '#0F172A', accent: '#FBBF24'
+        }
+      };
+      const t = themes[theme] || themes.wrapped;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, t.bg1);
+      bgGrad.addColorStop(0.5, t.bg2);
+      bgGrad.addColorStop(1, t.bg3);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = theme === 'polarsteps' ? 'rgba(6, 182, 212, 0.12)' : 'rgba(45, 212, 191, 0.16)';
+      ctx.beginPath();
+      ctx.arc(920, 260, 260, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = t.pillBg;
+      roundRect(ctx, 72, 88, 530, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = t.pillText;
+      ctx.font = '800 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('ROCKIN\' TUK-TUK TRIPS · KH', 100, 124);
+
+      ctx.fillStyle = t.card;
+      roundRect(ctx, W - 300, 88, 228, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = t.text;
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      ctx.fillText(dateStr, W - 186, 123);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = t.text;
+      ctx.font = '800 80px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Phnom Penh', 72, 248);
+      ctx.fillStyle = t.accent;
+      ctx.fillText(currentMode === 'night' ? 'Pub & Sights Loop.' : 'City Explorer.', 72, 338);
+
+      const p0 = capturedPhotos[0];
+      const p1 = capturedPhotos[1] || p0;
+      const p2 = capturedPhotos[2] || p0;
+
+      drawRoundedPhoto(ctx, p0?.img, 72, 405, 560, 740, 36, t.border);
+      drawPhotoTag(ctx, p0?.label || 'MAD MONKEY', 96, 1072);
+
+      drawRoundedPhoto(ctx, p1?.img, 656, 405, 352, 358, 32, t.border);
+      drawPhotoTag(ctx, p1?.label || 'BASSAC LANE', 676, 696);
+
+      drawRoundedPhoto(ctx, p2?.img, 656, 787, 352, 358, 32, t.border);
+      drawPhotoTag(ctx, p2?.label || 'THE DUBLINER', 676, 1078);
+
+      const unlockedList = [
+        ...Array.from(completed.day).map(id => QUEST_ROUTES.day.find(s => s.id === id)?.badge),
+        ...Array.from(completed.night).map(id => QUEST_ROUTES.night.find(s => s.id === id)?.badge)
+      ].filter(Boolean);
+      const badges = unlockedList.length > 0 ? unlockedList.slice(0, 3) : ['MAD MONKEY', 'BASSAC LANE', 'THE DUBLINER'];
+
+      badges.forEach((b, i) => {
+        const bx = 72 + i * 318;
+        const by = 1185;
+        ctx.fillStyle = t.card;
+        roundRect(ctx, bx, by, 300, 62, 20);
+        ctx.fill();
+        ctx.strokeStyle = t.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 20px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`✓ ${b}`, bx + 150, by + 38);
+      });
+
+      ctx.fillStyle = t.card;
+      roundRect(ctx, 72, 1285, W - 144, 410, 36);
+      ctx.fill();
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = t.sub;
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText(`CREW: ${author.toUpperCase()}`, 116, 1345);
+
+      ctx.fillStyle = t.text;
+      ctx.font = '700 36px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(ctx, `"${caption}"`, 116, 1410, W - 232, 48);
+
+      const totalStops = QUEST_ROUTES[currentMode].length;
+      const doneStops = completed[currentMode].size;
+      const gpsDistance = totalTrackedKm > 0.1
+        ? `${totalTrackedKm.toFixed(1)} KM GPS`
+        : (currentMode === 'night' ? '7.8 KM LOOP' : '14.5 KM LOOP');
+      const vehicleLabel = rideMode === 'scooter' ? 'SCOOTER' : 'TUK-TUK';
+
+      ctx.fillStyle = t.accent;
+      ctx.font = '700 23px "JetBrains Mono", monospace';
+      ctx.fillText(`${doneStops}/${totalStops} STOPS  •  ${gpsDistance}  •  ${vehicleLabel}`, 116, 1642);
+
+      ctx.fillStyle = t.sub;
+      ctx.font = '600 21px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('#ROCKINTUKTUKTRIPS · MAD MONKEY PHNOM PENH LOOP', W / 2, 1810);
+    }
+
+    function drawRoundedPhoto(ctx, img, x, y, w, h, r, borderCol) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.clip();
+      if (img) {
+        const iw = img.width || 600;
+        const ih = img.height || 480;
+        const scale = Math.max(w / iw, h / ih);
+        const nw = iw * scale;
+        const nh = ih * scale;
+        ctx.drawImage(img, x + (w - nw) / 2, y + (h - nh) / 2, nw, nh);
+      } else {
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(x, y, w, h);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 3;
+      roundRect(ctx, x, y, w, h, r);
+      ctx.stroke();
+    }
+
+    function drawPhotoTag(ctx, text, x, y) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      roundRect(ctx, x, y, 250, 44, 14);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(text, x + 18, y + 29);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+      const words = text.split(' ');
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y);
+          line = words[i] + ' ';
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function downloadPostcard() {
+      const canvas = document.getElementById('postcard-canvas');
+      const a = document.createElement('a');
+      a.download = 'Phnom-Penh-Quest-Story.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast("Saved 9:16 Story Postcard!");
+    }
+
+    async function sharePostcard() {
+      const canvas = document.getElementById('postcard-canvas');
+      copySocialHashtags();
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'Tuk-Tuk-Trips-Phnom-Penh.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: 'Rockin\' Tuk-Tuk Trips — Phnom Penh',
+              text: 'Conquered Phnom Penh! #RockinTukTukTrips',
+              files: [file]
+            });
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+        downloadPostcard();
+        showToast("Saved PNG & copied #RockinTukTukTrips tags — open IG/TikTok/FB to post!");
+      }, 'image/png');
+    }
+
+    // ---------------------------------------------------------
+    // 8. TOAST NOTIFICATION SYSTEM
+    // ---------------------------------------------------------
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = "toast-pop bg-slate-900 text-white border border-slate-700/80 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2";
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span><span>${msg}</span>`;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
